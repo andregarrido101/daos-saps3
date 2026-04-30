@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora SAPS 3</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --border: #dbe3f0;
+            --success: #0f766e;
+            --danger: #b91c1c;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            --radius: 18px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: #fff;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+            font-size: 1.4rem;
+        }
+
+        .header p {
+            margin: 0;
+            opacity: 0.95;
+            line-height: 1.4;
+            font-size: 0.95rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            margin: 0 0 8px;
+            font-size: 1.05rem;
+        }
+
+        .card .descricao {
+            margin: 0 0 14px;
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.4;
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 1rem;
+            background: #fff;
+            color: var(--text);
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        textarea {
+            min-height: 94px;
+            resize: vertical;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 0.82rem;
+            line-height: 1.35;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .primary:hover { background: var(--primary-dark); }
+
+        .secondary {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .resultado {
+            display: none;
+            border-left: 6px solid var(--success);
+        }
+
+        .resultado.erro {
+            border-left-color: var(--danger);
+        }
+
+        .resultado-box {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .resultado-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+        }
+
+        .resultado-item strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: #dbeafe;
+            color: #1d4ed8;
+            margin-bottom: 8px;
+        }
+
+        .topbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .topbar .mini {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 8px 12px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .small-note {
+            color: var(--muted);
+            font-size: 0.82rem;
+            margin-top: 6px;
+        }
+
+        @media (min-width: 720px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .section-grid.cols-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .section-grid.cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .actions {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .resultado-box {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Calculadora SAPS 3</h1>
+        <p>Preencha as seções abaixo para calcular a pontuação e o risco estimado. Estrutura pensada para uso no celular e para futura integração com Spring Boot.</p>
+    </div>
+
+    <div class="topbar">
+        <span class="mini">Sem banco</span>
+        <span class="mini">Rápido no celular</span>
+        <span class="mini">Pronto para API</span>
+    </div>
+
+    <form id="saps3Form">
+        <div class="grid">
+            <section class="card">
+                <span class="badge">1. Identificação</span>
+                <h2>Dados do paciente</h2>
+                <p class="descricao">Informações básicas do paciente para iniciar o cálculo.</p>
+
+                <div class="section-grid cols-2">
+                    <div class="field">
+                        <label for="nomePaciente">Nome do paciente</label>
+                        <input id="nomePaciente" name="nomePaciente" type="text" placeholder="Ex.: João Silva" />
+                    </div>
+
+                    <div class="field">
+                        <label for="idade">Idade</label>
+                        <input id="idade" name="idade" type="number" min="0" step="1" placeholder="Ex.: 65" />
+                    </div>
+
+                    <div class="field">
+                        <label for="sexo">Sexo</label>
+                        <select id="sexo" name="sexo">
+                            <option value="">Selecione</option>
+                            <option value="masculino">Masculino</option>
+                            <option value="feminino">Feminino</option>
+                            <option value="outro">Outro</option>
+                            <option value="nao_informado">Não informado</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="peso">Peso (kg)</label>
+                        <input id="peso" name="peso" type="number" min="0" step="0.1" placeholder="Ex.: 72.5" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <span class="badge">2. Admissão</span>
+                <h2>Condições da admissão</h2>
+                <p class="descricao">Dados do contexto de entrada na UTI ou unidade hospitalar.</p>
+
+                <div class="section-grid cols-2">
+                    <div class="field">
+                        <label for="tipoAdmissao">Tipo de admissão</label>
+                        <select id="tipoAdmissao" name="tipoAdmissao">
+                            <option value="">Selecione</option>
+                            <option value="eletiva">Eletiva</option>
+                            <option value="urgencia">Urgência</option>
+                            <option value="emergencia">Emergência</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="origemPaciente">Origem do paciente</label>
+                        <select id="origemPaciente" name="origemPaciente">
+                            <option value="">Selecione</option>
+                            <option value="ps">Pronto-socorro</option>
+                            <option value="enfermaria">Enfermaria</option>
+                            <option value="outro_hospital">Outro hospital</option>
+                            <option value="cirurgia">Centro cirúrgico</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="internacaoCirurgica">Internação cirúrgica?</label>
+                        <select id="internacaoCirurgica" name="internacaoCirurgica">
+                            <option value="">Selecione</option>
+                            <option value="sim">Sim</option>
+                            <option value="nao">Não</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="tempoInternacao">Tempo de internação antes da UTI (dias)</label>
+                        <input id="tempoInternacao" name="tempoInternacao" type="number" min="0" step="1" placeholder="Ex.: 2" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <span class="badge">3. Comorbidades</span>
+                <h2>Doenças e condições prévias</h2>
+                <p class="descricao">Marque ou descreva condições relevantes para o cálculo.</p>
+
+                <div class="section-grid cols-2">
+                    <div class="field">
+                        <label for="imunossupressao">Imunossupressão</label>
+                        <select id="imunossupressao" name="imunossupressao">
+                            <option value="">Selecione</option>
+                            <option value="sim">Sim</option>
+                            <option value="nao">Não</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="cancer">Neoplasia ativa</label>
+                        <select id="cancer" name="cancer">
+                            <option value="">Selecione</option>
+                            <option value="sim">Sim</option>
+                            <option value="nao">Não</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="insuficienciaCardiaca">Insuficiência cardíaca</label>
+                        <select id="insuficienciaCardiaca" name="insuficienciaCardiaca">
+                            <option value="">Selecione</option>
+                            <option value="sim">Sim</option>
+                            <option value="nao">Não</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="doencaRenal">Doença renal crônica</label>
+                        <select id="doencaRenal" name="doencaRenal">
+                            <option value="">Selecione</option>
+                            <option value="sim">Sim</option>
+                            <option value="nao">Não</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top: 12px;">
+                    <label for="observacoesComorbidades">Observações</label>
+                    <textarea id="observacoesComorbidades" name="observacoesComorbidades" placeholder="Anote informações relevantes, se necessário."></textarea>
+                </div>
+            </section>
+
+            <section class="card">
+                <span class="badge">4. Sinais vitais</span>
+                <h2>Dados fisiológicos</h2>
+                <p class="descricao">Campos usados para avaliar o estado fisiológico do paciente.</p>
+
+                <div class="section-grid cols-2">
+                    <div class="field">
+                        <label for="frequenciaCardiaca">Frequência cardíaca (bpm)</label>
+                        <input id="frequenciaCardiaca" name="frequenciaCardiaca" type="number" min="0" step="1" placeholder="Ex.: 120" />
+                    </div>
+
+                    <div class="field">
+                        <label for="pressaoArterialSistolica">Pressão arterial sistólica (mmHg)</label>
+                        <input id="pressaoArterialSistolica" name="pressaoArterialSistolica" type="number" min="0" step="1" placeholder="Ex.: 90" />
+                    </div>
+
+                    <div class="field">
+                        <label for="temperatura">Temperatura (°C)</label>
+                        <input id="temperatura" name="temperatura" type="number" min="0" step="0.1" placeholder="Ex.: 37.2" />
+                    </div>
+
+                    <div class="field">
+                        <label for="escalaGlasgow">Escala de Glasgow</label>
+                        <input id="escalaGlasgow" name="escalaGlasgow" type="number" min="3" max="15" step="1" placeholder="Ex.: 15" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <span class="badge">5. Oxigenação</span>
+                <h2>Respiração e ventilação</h2>
+                <p class="descricao">Campos respiratórios que normalmente entram na pontuação.</p>
+                <div class="small-note">FiO2 no formulário deve ser informada em porcentagem (ex.: 40 para 40%). No envio para o backend, ela será convertida para 0,40.</div>
+
+                <div class="section-grid cols-2">
+                    <div class="field">
+                        <label for="pao2">PaO2 (mmHg)</label>
+                        <input id="pao2" name="pao2" type="number" min="0" step="1" placeholder="Ex.: 80" />
+                    </div>
+
+                    <div class="field">
+                        <label for="fio2">FiO2 (%)</label>
+                        <input id="fio2" name="fio2" type="number" min="21" max="100" step="1" placeholder="Ex.: 40" />
+                    </div>
+
+                    <div class="field">
+                        <label for="ventilacaoMecanica">Ventilação mecânica</label>
+                        <select id="ventilacaoMecanica" name="ventilacaoMecanica">
+                            <option value="">Selecione</option>
+                            <option value="sim">Sim</option>
+                            <option value="nao">Não</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="suporteVasoativo">Uso de suporte vasoativo</label>
+                        <select id="suporteVasoativo" name="suporteVasoativo">
+                            <option value="">Selecione</option>
+                            <option value="sim">Sim</option>
+                            <option value="nao">Não</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <span class="badge">6. Laboratório</span>
+                <h2>Exames laboratoriais</h2>
+                <p class="descricao">Valores laboratoriais principais para o cálculo.</p>
+
+                <div class="section-grid cols-2">
+                    <div class="field">
+                        <label for="creatinina">Creatinina (mg/dL)</label>
+                        <input id="creatinina" name="creatinina" type="number" min="0" step="0.1" placeholder="Ex.: 1.3" />
+                    </div>
+
+                    <div class="field">
+                        <label for="bilirrubina">Bilirrubina total (mg/dL)</label>
+                        <input id="bilirrubina" name="bilirrubina" type="number" min="0" step="0.1" placeholder="Ex.: 1.0" />
+                    </div>
+
+                    <div class="field">
+                        <label for="plaquetas">Plaquetas (mil/mm³)</label>
+                        <input id="plaquetas" name="plaquetas" type="number" min="0" step="1" placeholder="Ex.: 180" />
+                    </div>
+
+                    <div class="field">
+                        <label for="leucocitos">Leucócitos (/mm³)</label>
+                        <input id="leucocitos" name="leucocitos" type="number" min="0" step="1" placeholder="Ex.: 12000" />
+                    </div>
+
+                    <div class="field">
+                        <label for="ph">pH</label>
+                        <input id="ph" name="ph" type="number" min="6.0" max="8.0" step="0.01" placeholder="Ex.: 7.35" />
+                    </div>
+
+                    <div class="field">
+                        <label for="sodio">Sódio (mEq/L)</label>
+                        <input id="sodio" name="sodio" type="number" min="0" step="1" placeholder="Ex.: 138" />
+                    </div>
+
+                    <div class="field">
+                        <label for="potassio">Potássio (mEq/L)</label>
+                        <input id="potassio" name="potassio" type="number" min="0" step="0.1" placeholder="Ex.: 4.2" />
+                    </div>
+
+                    <div class="field">
+                        <label for="lactato">Lactato (mmol/L)</label>
+                        <input id="lactato" name="lactato" type="number" min="0" step="0.1" placeholder="Ex.: 2.1" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <span class="badge">7. Contexto clínico</span>
+                <h2>Outras informações relevantes</h2>
+                <p class="descricao">Espaço para dados adicionais que podem ajudar na integração futura com o hospital.</p>
+
+                <div class="section-grid cols-2">
+                    <div class="field">
+                        <label for="diagnosticoPrincipal">Diagnóstico principal</label>
+                        <input id="diagnosticoPrincipal" name="diagnosticoPrincipal" type="text" placeholder="Ex.: Sepse" />
+                    </div>
+
+                    <div class="field">
+                        <label for="motivoInternacao">Motivo da internação</label>
+                        <input id="motivoInternacao" name="motivoInternacao" type="text" placeholder="Ex.: Instabilidade hemodinâmica" />
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top: 12px;">
+                    <label for="observacoes">Observações gerais</label>
+                    <textarea id="observacoes" name="observacoes" placeholder="Dados livres, se precisar."></textarea>
+                </div>
+            </section>
+        </div>
+
+        <section class="card resultado" id="resultadoCard">
+            <span class="badge">Resultado</span>
+            <h2>Resultado do cálculo</h2>
+            <p class="descricao">Aqui você verá a pontuação e a mortalidade retornadas pelo backend.</p>
+
+            <div class="resultado-box">
+                <div class="resultado-item">
+                    <strong>Pontuação</strong>
+                    <span id="resultadoPontuacao">—</span>
+                </div>
+                <div class="resultado-item">
+                    <strong>Risco de mortalidade</strong>
+                    <span id="resultadoRisco">—</span>
+                </div>
+                <div class="resultado-item">
+                    <strong>Status</strong>
+                    <span id="resultadoStatus">Aguardando cálculo</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="actions">
+            <button type="button" class="secondary" onclick="limparFormulario()">Limpar</button>
+            <button type="button" class="primary" onclick="calcularSaps3()">Calcular SAPS 3</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function limparFormulario() {
+        document.getElementById('saps3Form').reset();
+        document.getElementById('resultadoCard').style.display = 'none';
+        document.getElementById('resultadoPontuacao').textContent = '—';
+        document.getElementById('resultadoRisco').textContent = '—';
+        document.getElementById('resultadoStatus').textContent = 'Aguardando cálculo';
+        document.getElementById('resultadoCard').classList.remove('erro');
+    }
+
+    async function calcularSaps3() {
+        const payload = {
+            nomePaciente: getText('nomePaciente'),
+            idade: toNumber('idade'),
+            sexo: getText('sexo'),
+            peso: toNumber('peso'),
+
+            tipoAdmissao: getText('tipoAdmissao'),
+            origemPaciente: getText('origemPaciente'),
+            internacaoCirurgica: getText('internacaoCirurgica'),
+            tempoInternacao: toNumber('tempoInternacao'),
+
+            imunossupressao: getText('imunossupressao'),
+            cancer: getText('cancer'),
+            insuficienciaCardiaca: getText('insuficienciaCardiaca'),
+            doencaRenal: getText('doencaRenal'),
+            observacoesComorbidades: getText('observacoesComorbidades'),
+
+            frequenciaCardiaca: toNumber('frequenciaCardiaca'),
+            pressaoArterialSistolica: toNumber('pressaoArterialSistolica'),
+            temperatura: toNumber('temperatura'),
+            escalaGlasgow: toNumber('escalaGlasgow'),
+
+            pao2: toNumber('pao2'),
+            fio2: toFiO2Decimal('fio2'),
+            ventilacaoMecanica: getText('ventilacaoMecanica'),
+            suporteVasoativo: getText('suporteVasoativo'),
+
+            creatinina: toNumber('creatinina'),
+            bilirrubina: toNumber('bilirrubina'),
+            plaquetas: toNumber('plaquetas'),
+            leucocitos: toNumber('leucocitos'),
+            ph: toNumber('ph'),
+            sodio: toNumber('sodio'),
+            potassio: toNumber('potassio'),
+            lactato: toNumber('lactato'),
+
+            diagnosticoPrincipal: getText('diagnosticoPrincipal'),
+            motivoInternacao: getText('motivoInternacao'),
+            observacoes: getText('observacoes')
+        };
+
+        try {
+            const response = await fetch('/saps3/calcular', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error('Erro ao calcular SAPS 3');
+            }
+
+            const data = await response.json();
+
+            document.getElementById('resultadoCard').style.display = 'block';
+            document.getElementById('resultadoCard').classList.remove('erro');
+            document.getElementById('resultadoPontuacao').textContent = data.pontuacao ?? '—';
+            document.getElementById('resultadoRisco').textContent = formatRisk(data.riscoMortalidade);
+            document.getElementById('resultadoStatus').textContent = 'Calculado com backend';
+        } catch (error) {
+            console.error(error);
+            document.getElementById('resultadoCard').style.display = 'block';
+            document.getElementById('resultadoCard').classList.add('erro');
+            document.getElementById('resultadoPontuacao').textContent = '—';
+            document.getElementById('resultadoRisco').textContent = '—';
+            document.getElementById('resultadoStatus').textContent = 'Erro ao calcular';
+        }
+    }
+
+    function getText(id) {
+        const value = document.getElementById(id).value;
+        return value === '' ? null : value;
+    }
+
+    function toNumber(id) {
+        const value = document.getElementById(id).value;
+        return value === '' ? null : Number(value);
+    }
+
+    function toFiO2Decimal(id) {
+        const value = document.getElementById(id).value;
+        if (value === '') return null;
+        return Number(value) / 100;
+    }
+
+    function formatRisk(mortalidade) {
+        if (mortalidade === null || mortalidade === undefined) return '—';
+        const valor = Number(mortalidade);
+        if (Number.isNaN(valor)) return '—';
+        return (valor * 100).toFixed(2) + '%';
+    }
+</script>
+</body>
+</html>
